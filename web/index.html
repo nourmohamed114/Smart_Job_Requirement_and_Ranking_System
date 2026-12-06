@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rankwise — Smart Recruitment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<aside class="sidebar">
+    <div class="logo">
+        <div class="logo-icon">
+            <svg viewBox="0 0 24 24"><path d="M5 19V13M12 19V5M19 19v-9"/></svg>
+        </div>
+        <div>
+            <b>Rankwise</b>
+            <span>Smart Recruitment</span>
+        </div>
+    </div>
+
+    <nav class="menu">
+        <p class="menu-title">Menu</p>
+        <button class="menu-item active" id="nav-overview" onclick="showPage('overview')">
+            <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+            Overview
+        </button>
+        <button class="menu-item" id="nav-applicants" onclick="showPage('applicants')">
+            <svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7"/><path d="M18 14.8c1.9.6 3.1 2.3 3.5 5.2"/></svg>
+            Applicants
+            <span class="count" id="nav-count">0</span>
+        </button>
+        <button class="menu-item" id="nav-ranking" onclick="showPage('ranking')">
+            <svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>
+            Ranking
+        </button>
+        <button class="menu-item" id="nav-find" onclick="showPage('find')">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            Find Applicant
+        </button>
+        <button class="menu-item" id="nav-performance" onclick="showPage('performance')">
+            <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg>
+            Performance
+        </button>
+    </nav>
+
+    <div class="sidebar-card">
+        <p>Need fresh demo data?</p>
+        <button class="btn btn-light btn-sm" onclick="askReset()">Reset sample data</button>
+    </div>
+</aside>
+
+<div class="main">
+
+    <header class="topbar">
+        <div>
+            <h1 id="page-title">Overview</h1>
+            <p id="page-sub">A quick look at all your applicants</p>
+        </div>
+        <button class="btn btn-primary" onclick="openForm()">
+            <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+            Add Applicant
+        </button>
+    </header>
+
+    <section class="page active" id="page-overview">
+        <div class="kpis" id="kpis"></div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-head">
+                    <h3>Top Candidates</h3>
+                    <button class="link" onclick="showPage('ranking')">View ranking</button>
+                </div>
+                <div id="top-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>Score Distribution</h3>
+                </div>
+                <div id="distribution"></div>
+            </div>
+        </div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-head">
+                    <h3>Recently Added</h3>
+                    <button class="link" onclick="showPage('applicants')">All applicants</button>
+                </div>
+                <div id="recent-list"></div>
+            </div>
+
+            <div class="card">
+                <div class="card-head">
+                    <h3>How the Final Score Works</h3>
+                </div>
+                <div class="weights">
+                    <div class="weight"><span class="w-icon c1">40%</span><div><b>Technical Skills</b><p>Score out of 100</p></div></div>
+                    <div class="weight"><span class="w-icon c2">30%</span><div><b>Test Score</b><p>Score out of 100</p></div></div>
+                    <div class="weight"><span class="w-icon c3">20%</span><div><b>Experience</b><p>Each year = 10 points, max 100</p></div></div>
+                    <div class="weight"><span class="w-icon c4">10%</span><div><b>English Level</b><p>Score out of 100</p></div></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="page" id="page-applicants">
+        <div class="card no-pad">
+            <div class="toolbar">
+                <div class="search-box">
+                    <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+                    <input type="text" id="filter" placeholder="Search by name or ID..." oninput="renderApplicants()">
+                </div>
+                <p class="muted" id="result-count"></p>
+            </div>
+            <div class="table-wrap" id="applicants-table"></div>
+        </div>
+    </section>
+
+    <section class="page" id="page-ranking">
+        <div class="card">
+            <div class="card-head">
+                <div>
+                    <h3>Sorting Algorithm</h3>
+                    <p class="muted">Choose how the applicants are sorted from the highest score to the lowest.</p>
+                </div>
+                <button class="btn btn-light" onclick="exportRanking()">
+                    <svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                    Export CSV
+                </button>
+            </div>
+            <div class="algo-options">
+                <button class="algo active" id="algo-merge" onclick="setAlgorithm('merge')">
+                    <b>Merge Sort</b>
+                    <span>Divide, sort, then merge</span>
+                    <small>O(n log n)</small>
+                </button>
+                <button class="algo" id="algo-quick" onclick="setAlgorithm('quick')">
+                    <b>Quick Sort</b>
+                    <span>Split around a pivot</span>
+                    <small>O(n log n) average</small>
+                </button>
+                <button class="algo" id="algo-insertion" onclick="setAlgorithm('insertion')">
+                    <b>Insertion Sort</b>
+                    <span>Best for small or new data</span>
+                    <small>O(n²)</small>
+                </button>
+            </div>
+            <div class="info-line" id="rank-info"></div>
+        </div>
+
+        <div class="podium" id="podium"></div>
+
+        <div class="card no-pad">
+            <div class="table-wrap" id="ranking-table"></div>
+        </div>
+    </section>
+
+    <section class="page" id="page-find">
+        <div class="find-box">
+            <div class="find-icon">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+            </div>
+            <h2>Find an applicant by ID</h2>
+            <p class="muted">Type the applicant ID and we will find them instantly using Binary Search.</p>
+            <div class="find-form">
+                <input type="number" id="find-id" placeholder="e.g. 104" onkeydown="if (event.key == 'Enter') findApplicant()">
+                <button class="btn btn-primary" onclick="findApplicant()">Find</button>
+            </div>
+            <div class="suggest" id="suggest"></div>
+        </div>
+        <div id="find-result"></div>
+    </section>
+
+    <section class="page" id="page-performance">
+        <div class="card run-card">
+            <div>
+                <h3>Compare the algorithms</h3>
+                <p class="muted">We create 1,000, 5,000 and 10,000 random applicants and measure how long each algorithm takes on the same data.</p>
+            </div>
+            <button class="btn btn-primary" id="run-btn" onclick="runComparison()">
+                <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                Run Comparison
+            </button>
+        </div>
+
+        <div class="summary" id="summary"></div>
+
+        <div class="grid">
+            <div class="card">
+                <div class="card-head">
+                    <h3>Sorting Time</h3>
+                    <span class="muted small">milliseconds</span>
+                </div>
+                <div class="chart" id="sort-chart"></div>
+                <div class="legend">
+                    <span><i class="c-merge"></i>Merge Sort</span>
+                    <span><i class="c-quick"></i>Quick Sort</span>
+                    <span><i class="c-insertion"></i>Insertion Sort</span>
+                </div>
+            </div>
+            <div class="card">
+                <div class="card-head">
+                    <h3>Searching Time</h3>
+                    <span class="muted small">find every ID once</span>
+                </div>
+                <div class="chart" id="search-chart"></div>
+                <div class="legend">
+                    <span><i class="c-linear"></i>Linear Search</span>
+                    <span><i class="c-binary"></i>Binary Search</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card no-pad">
+            <div class="card-head pad">
+                <h3>Time Complexity</h3>
+            </div>
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr><th>Algorithm</th><th>Best</th><th>Average</th><th>Worst</th><th>Used for</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><b>Merge Sort</b></td><td><span class="pill good">O(n log n)</span></td><td><span class="pill good">O(n log n)</span></td><td><span class="pill good">O(n log n)</span></td><td>Ranking by Final Score</td></tr>
+                        <tr><td><b>Quick Sort</b></td><td><span class="pill good">O(n log n)</span></td><td><span class="pill good">O(n log n)</span></td><td><span class="pill bad">O(n²)</span></td><td>Ranking by Final Score</td></tr>
+                        <tr><td><b>Insertion Sort</b></td><td><span class="pill good">O(n)</span></td><td><span class="pill bad">O(n²)</span></td><td><span class="pill bad">O(n²)</span></td><td>Placing new applicants by ID</td></tr>
+                        <tr><td><b>Binary Search</b></td><td><span class="pill good">O(1)</span></td><td><span class="pill good">O(log n)</span></td><td><span class="pill good">O(log n)</span></td><td>Finding an applicant by ID</td></tr>
+                        <tr><td><b>Linear Search</b></td><td><span class="pill good">O(1)</span></td><td><span class="pill mid">O(n)</span></td><td><span class="pill mid">O(n)</span></td><td>Compared with Binary Search</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</div>
+
+<div class="overlay" id="form-modal">
+    <div class="modal">
+        <div class="modal-head">
+            <h3 id="form-title">Add Applicant</h3>
+            <button class="icon-btn" onclick="closeModal('form-modal')"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+        </div>
+        <div class="form-body">
+            <div class="fields">
+                <label>Full Name<input type="text" id="f-name" placeholder="e.g. Ahmed Hassan" oninput="updatePreview()"></label>
+                <label>Applicant ID<input type="number" id="f-id" oninput="updatePreview()"></label>
+                <label>Technical Skills <span>0 - 100</span><input type="number" id="f-skills" min="0" max="100" oninput="updatePreview()"></label>
+                <label>Test Score <span>0 - 100</span><input type="number" id="f-test" min="0" max="100" oninput="updatePreview()"></label>
+                <label>Experience <span>years</span><input type="number" id="f-experience" min="0" max="40" oninput="updatePreview()"></label>
+                <label>English Level <span>0 - 100</span><input type="number" id="f-english" min="0" max="100" oninput="updatePreview()"></label>
+            </div>
+            <div class="preview">
+                <p>Final Score</p>
+                <div class="ring" id="f-ring"><b id="f-score">0</b></div>
+                <span class="badge" id="f-level"></span>
+            </div>
+        </div>
+        <p class="error" id="f-error"></p>
+        <div class="modal-foot">
+            <button class="btn btn-light" onclick="closeModal('form-modal')">Cancel</button>
+            <button class="btn btn-primary" onclick="saveApplicant()">Save Applicant</button>
+        </div>
+    </div>
+</div>
+
+<div class="overlay" id="profile-modal">
+    <div class="modal">
+        <div id="profile-body"></div>
+    </div>
+</div>
+
+<div class="overlay" id="confirm-modal">
+    <div class="modal small">
+        <div class="confirm-icon">
+            <svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+        </div>
+        <h3 id="confirm-title">Delete applicant?</h3>
+        <p class="muted" id="confirm-text"></p>
+        <div class="modal-foot center">
+            <button class="btn btn-light" onclick="closeModal('confirm-modal')">Cancel</button>
+            <button class="btn btn-danger" id="confirm-btn">Delete</button>
+        </div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="algorithms.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
